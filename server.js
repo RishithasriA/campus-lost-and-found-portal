@@ -182,7 +182,12 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  const filePath = pathname === "/" ? path.join(PUBLIC_DIR, "index.html") : path.resolve(PUBLIC_DIR, `.${pathname}`);
+  let filePath = pathname === "/" ? path.join(PUBLIC_DIR, "index.html") : path.resolve(PUBLIC_DIR, `.${pathname}`);
+  if (!fs.existsSync(filePath) && path.dirname(filePath).startsWith(PUBLIC_DIR)) {
+    const assetName = path.basename(filePath);
+    const nestedAsset = path.join(PUBLIC_DIR, assetName, assetName);
+    if (assetName && fs.existsSync(nestedAsset)) filePath = nestedAsset;
+  }
   if (filePath !== PUBLIC_DIR && !filePath.startsWith(`${PUBLIC_DIR}${path.sep}`)) {
     return send(res, 403, { error: "Forbidden" });
   }
