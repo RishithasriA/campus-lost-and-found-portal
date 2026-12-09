@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Campus Lost and Found Portal">
+  <title>Campus Lost & Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Campus Lost and Found home">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span>Campus <strong>Lost & Found</strong></span>
+    </a>
+    <nav>
+      <a class="nav-link active" href="#">Browse</a>
+      <button class="nav-link" id="howItWorks" type="button">How it works</button>
+      <button class="nav-link" id="submitNav" type="button">Submit an item</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">SAI UNIVERSITY · COMMUNITY RESOURCE</p>
+        <h1>Lost something?<br><em>Let's find it.</em></h1>
+        <p class="hero-text">Report a missing item or help reunite someone with what they left behind.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="reportLost" type="button"><span>+</span> Report lost item</button>
+          <button class="btn btn-secondary" id="reportFound" type="button"><span>+</span> Report found item</button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="key-ring"><div class="key-head"></div><div class="key-body"></div></div>
+        <div class="book"></div>
+        <div class="phone"></div>
+        <div class="bottle"></div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Item filters">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
+        <input id="searchInput" type="search" placeholder="Search items or locations...">
+      </label>
+      <div class="filter-group">
+        <button class="filter active" data-filter="all" type="button">All items</button>
+        <button class="filter" data-filter="lost" type="button">Lost</button>
+        <button class="filter" data-filter="found" type="button">Found</button>
+      </div>
+      <select id="categoryFilter" aria-label="Filter by category">
+        <option value="">All categories</option>
+        <option>Electronics</option>
+        <option>Clothing</option>
+        <option>Bags</option>
+        <option>Keys</option>
+        <option>ID Cards</option>
+        <option>Books</option>
+        <option>Other</option>
+      </select>
+    </section>
+
+    <section class="list-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">COMMUNITY BOARD</p>
+          <h2>Recent reports</h2>
+        </div>
+        <p id="resultCount" class="result-count"></p>
+      </div>
+      <div id="itemsGrid" class="items-grid"></div>
+      <div id="emptyState" class="empty-state" hidden>
+        <div class="empty-icon">⌕</div>
+        <h3>No items found</h3>
+        <p>Try changing your search or filters.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="itemDialog">
+    <form id="itemForm" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">COMMUNITY REPORT</p>
+          <h2 id="dialogTitle">Report an item</h2>
+        </div>
+        <button class="close-button" id="closeDialog" type="button" aria-label="Close">×</button>
+      </div>
+      <input id="itemType" name="type" type="hidden" value="lost">
+      <div class="form-grid">
+        <label>Item title<input name="title" required placeholder="e.g. Silver water bottle"></label>
+        <label>Category<select name="category" required>
+          <option value="">Select category</option>
+          <option>Electronics</option><option>Clothing</option><option>Bags</option>
+          <option>Keys</option><option>ID Cards</option><option>Books</option><option>Other</option>
+        </select></label>
+        <label>Location<input name="location" required placeholder="e.g. Library, 2nd floor"></label>
+        <label>Date<input name="date" type="date" required></label>
+        <label class="full">Description<textarea name="description" required rows="4" placeholder="Add color, brand, distinguishing features..."></textarea></label>
+        <label class="full">Contact details<input name="contact" required placeholder="Email or phone number"></label>
+      </div>
+      <p id="formError" class="form-error" role="alert"></p>
+      <button class="btn btn-primary submit-button" type="submit">Submit report</button>
+    </form>
+  </dialog>
+
+  <dialog id="howDialog">
+    <div class="info-dialog">
+      <button class="close-button" id="closeHow" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">SIMPLE & COMMUNITY-LED</p>
+      <h2>How it works</h2>
+      <div class="steps">
+        <article><span>01</span><h3>Report</h3><p>Post details about an item you lost or found.</p></article>
+        <article><span>02</span><h3>Search</h3><p>Browse reports and filter by location or category.</p></article>
+        <article><span>03</span><h3>Reconnect</h3><p>Use the provided contact details to arrange a safe return.</p></article>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
