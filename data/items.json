@@ -1,0 +1,93 @@
+[
+  {
+    "id": "seed-1001",
+    "type": "lost",
+    "title": "Silver Dell Laptop",
+    "category": "Electronics",
+    "location": "Library, 2nd floor",
+    "date": "2026-11-22",
+    "description": "Silver Dell laptop with a blue laptop sleeve and Sai University sticker.",
+    "contact": "student1001@saiuniversity.edu",
+    "status": "Open",
+    "imageUrl": "",
+    "createdAt": "2026-11-22T10:30:00.000Z"
+  },
+  {
+    "id": "seed-1002",
+    "type": "found",
+    "title": "Black Student ID Card",
+    "category": "ID Cards",
+    "location": "Engineering Block",
+    "date": "2026-11-23",
+    "description": "Found outside Room EB-204. Name is partially covered by a clear card holder.",
+    "contact": "security@saiuniversity.edu",
+    "status": "Open",
+    "imageUrl": "",
+    "createdAt": "2026-11-23T09:15:00.000Z"
+  },
+  {
+    "id": "seed-1003",
+    "type": "lost",
+    "title": "Blue Water Bottle",
+    "category": "Other",
+    "location": "Sports Ground",
+    "date": "2026-11-24",
+    "description": "Blue insulated bottle with a white campus map sticker near the handle.",
+    "contact": "student1003@saiuniversity.edu",
+    "status": "Open",
+    "imageUrl": "",
+    "createdAt": "2026-11-24T16:40:00.000Z"
+  },
+  {
+    "id": "seed-1004",
+    "type": "found",
+    "title": "Set of Keys",
+    "category": "Keys",
+    "location": "Main Cafeteria",
+    "date": "2026-11-25",
+    "description": "Three keys on a green woven key ring, found near the north entrance.",
+    "contact": "cafeteria@saiuniversity.edu",
+    "status": "Resolved",
+    "imageUrl": "",
+    "createdAt": "2026-11-25T12:20:00.000Z"
+  },
+  {
+    "id": "seed-1005",
+    "type": "lost",
+    "title": "Green Backpack",
+    "category": "Bags",
+    "location": "Auditorium",
+    "date": "2026-11-26",
+    "description": "Green canvas backpack containing a notebook and a pair of headphones.",
+    "contact": "student1005@saiuniversity.edu",
+    "status": "Open",
+    "imageUrl": "",
+    "createdAt": "2026-11-26T14:10:00.000Z"
+  },
+  {
+    "id": "seed-1006",
+    "type": "found",
+    "title": "Programming Textbook",
+    "category": "Books",
+    "location": "Computer Lab 3",
+    "date": "2026-11-27",
+    "description": "A Java textbook with handwriting on the inside front cover.",
+    "contact": "labassist@saiuniversity.edu",
+    "status": "Open",
+    "imageUrl": "",
+    "createdAt": "2026-11-27T11:05:00.000Z"
+  },
+  {
+    "id": "544dd849-1fd2-4b52-9839-af5ade301644",
+    "type": "lost",
+    "title": "laptop",
+    "category": "Electronics",
+    "location": "library",
+    "date": "2026-12-09",
+    "description": "silver color",
+    "contact": "rishithasriamari1310@gmail.com",
+    "status": "Open",
+    "imageUrl": "",
+    "createdAt": "2026-12-09T03:47:56.019Z"
+  }
+]

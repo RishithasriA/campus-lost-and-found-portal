@@ -1,0 +1,86 @@
+{
+  "info": {
+    "name": "Campus Lost and Found API",
+    "_postman_id": "c7c6d0ef-1e32-4b45-b2a7-campus2026",
+    "description": "API tests for the Campus Lost and Found Portal",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "itemId", "value": "seed-1001" }
+  ],
+  "item": [
+    {
+      "name": "Get all items",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }]
+    },
+    {
+      "name": "Get lost items",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items?type=lost" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }]
+    },
+    {
+      "name": "Get found items",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items?type=found" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }]
+    },
+    {
+      "name": "Search items",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items?search=library" }
+    },
+    {
+      "name": "Filter by category",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items?category=Electronics" }
+    },
+    {
+      "name": "Get statistics",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/stats" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }]
+    },
+    {
+      "name": "Create item",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"type\": \"lost\",\n  \"title\": \"Postman Test Notebook\",\n  \"category\": \"Books\",\n  \"location\": \"Library\",\n  \"date\": \"2026-11-30\",\n  \"description\": \"Test item created through Postman.\",\n  \"contact\": \"test@saiuniversity.edu\"\n}" },
+        "url": "{{baseUrl}}/api/items"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "var item = pm.response.json();", "if (item.id) pm.collectionVariables.set('itemId', item.id);"] } }]
+    },
+    {
+      "name": "Get item by ID",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items/{{itemId}}" }
+    },
+    {
+      "name": "Update item status",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"status\": \"Resolved\" }" },
+        "url": "{{baseUrl}}/api/items/{{itemId}}"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }]
+    },
+    {
+      "name": "Delete item",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/items/{{itemId}}" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }]
+    },
+    {
+      "name": "Get missing item",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items/not-a-real-id" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 404', function () { pm.response.to.have.status(404); });"] } }]
+    },
+    {
+      "name": "Create invalid item",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"type\": \"lost\", \"title\": \"\" }" },
+        "url": "{{baseUrl}}/api/items"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 400', function () { pm.response.to.have.status(400); });"] } }]
+    }
+  ]
+}

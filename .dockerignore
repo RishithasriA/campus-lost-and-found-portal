@@ -1,0 +1,4 @@
+.git
+.copilot
+node_modules
+*.zip
