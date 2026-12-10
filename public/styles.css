@@ -172,6 +172,7 @@ dialog::backdrop { background:rgba(12,28,22,.68); backdrop-filter:blur(3px); }
 .auth-form { padding:28px; }
 .auth-fields { display:grid; gap:16px; }
 .auth-fields label { display:flex; flex-direction:column; gap:7px; font-size:13px; font-weight:700; }
+.auth-fields label[hidden] { display:none; }
 .auth-fields input { width:100%; border:1px solid var(--line); border-radius:4px; padding:12px; background:white; }
 .auth-switch { width:100%; margin-top:12px; border:0; background:none; color:var(--green); font-weight:700; }
 .demo-credentials { text-align:center; color:#7a8581; font-size:12px; margin:14px 0 0; }
