@@ -7,8 +7,17 @@ const itemDialog = document.querySelector("#itemDialog");
 const howDialog = document.querySelector("#howDialog");
 const itemForm = document.querySelector("#itemForm");
 const itemType = document.querySelector("#itemType");
+const authDialog = document.querySelector("#authDialog");
+const authForm = document.querySelector("#authForm");
+const authTitle = document.querySelector("#authTitle");
+const authSubmit = document.querySelector("#authSubmit");
+const authSwitch = document.querySelector("#authSwitch");
+const authButton = document.querySelector("#authButton");
+const logoutButton = document.querySelector("#logoutButton");
 let activeFilter = "all";
 let allItems = [];
+let currentUser = null;
+let authMode = "login";
 
 async function loadItems() {
   const params = new URLSearchParams();
@@ -66,6 +75,11 @@ function renderItems(items) {
 }
 
 function openReport(type) {
+  if (!currentUser) {
+    openAuth("login");
+    showToast("Please log in to submit a report");
+    return;
+  }
   itemType.value = type;
   document.querySelector("#dialogTitle").textContent = type === "lost" ? "Report a lost item" : "Report a found item";
   itemForm.reset();
@@ -81,12 +95,15 @@ document.querySelector("#submitNav").addEventListener("click", () => openReport(
 document.querySelector("#closeDialog").addEventListener("click", () => itemDialog.close());
 document.querySelector("#howItWorks").addEventListener("click", () => howDialog.showModal());
 document.querySelector("#closeHow").addEventListener("click", () => howDialog.close());
+document.querySelector("#closeAuth").addEventListener("click", () => authDialog.close());
+authButton.addEventListener("click", () => openAuth("login"));
 
 document.querySelectorAll(".filter").forEach(button => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".filter").forEach(filter => filter.classList.remove("active"));
     button.classList.add("active");
     activeFilter = button.dataset.filter;
+    loadSession();
     loadItems();
   });
 });
@@ -97,6 +114,72 @@ searchInput.addEventListener("input", () => {
   searchTimer = setTimeout(loadItems, 250);
 });
 categoryFilter.addEventListener("change", loadItems);
+
+function openAuth(mode) {
+  authMode = mode;
+  authForm.reset();
+  document.querySelector("#authError").textContent = "";
+  const registering = mode === "register";
+  document.querySelector("#nameField").hidden = !registering;
+  authForm.elements.name.required = registering;
+  authForm.elements.password.autocomplete = registering ? "new-password" : "current-password";
+  authTitle.textContent = registering ? "Create your account" : "Welcome back";
+  authSubmit.textContent = registering ? "Create account" : "Login";
+  authSwitch.textContent = registering ? "Already have an account? Login" : "New here? Create an account";
+  authDialog.showModal();
+}
+
+authSwitch.addEventListener("click", () => openAuth(authMode === "login" ? "register" : "login"));
+
+authForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  document.querySelector("#authError").textContent = "";
+  authSubmit.disabled = true;
+  const data = Object.fromEntries(new FormData(authForm).entries());
+  try {
+    const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not complete authentication");
+    currentUser = result.user;
+    updateAuthUI();
+    authDialog.close();
+    showToast(authMode === "register" ? "Account created successfully" : `Welcome back, ${currentUser.name}`);
+  } catch (error) {
+    document.querySelector("#authError").textContent = error.message;
+  } finally {
+    authSubmit.disabled = false;
+  }
+});
+
+logoutButton.addEventListener("click", async () => {
+  await fetch("/api/auth/logout", { method: "POST" });
+  currentUser = null;
+  updateAuthUI();
+  showToast("You have been logged out");
+});
+
+function updateAuthUI() {
+  authButton.hidden = Boolean(currentUser);
+  logoutButton.hidden = !currentUser;
+  authButton.textContent = "Login";
+  logoutButton.textContent = currentUser ? `Logout · ${currentUser.name.split(" ")[0]}` : "Logout";
+}
+
+async function loadSession() {
+  try {
+    const response = await fetch("/api/auth/me");
+    const result = await response.json();
+    currentUser = result.user;
+  } catch (_) {
+    currentUser = null;
+  }
+  updateAuthUI();
+}
 
 itemForm.addEventListener("submit", async event => {
   event.preventDefault();

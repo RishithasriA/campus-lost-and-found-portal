@@ -7,6 +7,7 @@ const path = require("node:path");
 test("REST API supports health, create, update, get, and delete", async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "lost-found-"));
   process.env.DATA_FILE = path.join(tempDir, "items.json");
+  process.env.USERS_FILE = path.join(tempDir, "users.json");
   fs.writeFileSync(process.env.DATA_FILE, "[]");
 
   const { server } = require("../server");
@@ -19,9 +20,24 @@ test("REST API supports health, create, update, get, and delete", async () => {
     assert.equal(health.status, 200);
     assert.equal((await health.json()).status, "ok");
 
-    const createdResponse = await fetch(`${baseUrl}/api/items`, {
+    const anonymousCreate = await fetch(`${baseUrl}/api/items`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "lost", title: "Anonymous", category: "Other", location: "Library", date: "2026-12-10", description: "Test", contact: "test@example.com" })
+    });
+    assert.equal(anonymousCreate.status, 401);
+
+    const loginResponse = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "student@campus.edu", password: "Student123" })
+    });
+    assert.equal(loginResponse.status, 200);
+    const sessionCookie = loginResponse.headers.get("set-cookie").split(";")[0];
+
+    const createdResponse = await fetch(`${baseUrl}/api/items`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: sessionCookie },
       body: JSON.stringify({
         type: "lost",
         title: "Test Calculator",
@@ -54,6 +70,7 @@ test("REST API supports health, create, update, get, and delete", async () => {
 test("missing items return 404", async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "lost-found-missing-"));
   process.env.DATA_FILE = path.join(tempDir, "items.json");
+  process.env.USERS_FILE = path.join(tempDir, "users.json");
   fs.writeFileSync(process.env.DATA_FILE, "[]");
   delete require.cache[require.resolve("../server")];
   const { server } = require("../server");

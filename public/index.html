@@ -20,6 +20,8 @@
       <a class="nav-link active" href="#">Browse</a>
       <button class="nav-link" id="howItWorks" type="button">How it works</button>
       <button class="nav-link" id="submitNav" type="button">Submit an item</button>
+      <button class="nav-link auth-button" id="authButton" type="button">Login</button>
+      <button class="nav-link auth-button" id="logoutButton" type="button" hidden>Logout</button>
     </nav>
   </header>
 
@@ -121,6 +123,27 @@
         <article><span>03</span><h3>Reconnect</h3><p>Use the provided contact details to arrange a safe return.</p></article>
       </div>
     </div>
+  </dialog>
+
+  <dialog id="authDialog">
+    <form id="authForm" class="auth-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">CAMPUS ACCOUNT</p>
+          <h2 id="authTitle">Welcome back</h2>
+        </div>
+        <button class="close-button" id="closeAuth" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="auth-fields">
+        <label id="nameField" hidden>Name<input name="name" autocomplete="name" placeholder="Your name"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@campus.edu"></label>
+        <label>Password<input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Your password"></label>
+      </div>
+      <p id="authError" class="form-error" role="alert"></p>
+      <button class="btn btn-primary submit-button" id="authSubmit" type="submit">Login</button>
+      <button class="auth-switch" id="authSwitch" type="button">New here? Create an account</button>
+      <p class="demo-credentials">Demo: student@campus.edu / Student123</p>
+    </form>
   </dialog>
 
   <div id="toast" class="toast" role="status"></div>

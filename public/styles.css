@@ -49,6 +49,15 @@ button { cursor: pointer; }
   padding: 29px 0 25px; font-weight: 600; border-bottom: 3px solid transparent;
 }
 .nav-link.active { color: var(--green); border-bottom-color: var(--orange); }
+.auth-button {
+  color: white;
+  background: var(--orange);
+  border-radius: 4px;
+  padding: 10px 16px;
+  border: 0;
+  min-height: 40px;
+}
+.auth-button[hidden] { display: none; }
 
 .hero {
   min-height: 390px;
@@ -160,6 +169,12 @@ dialog::backdrop { background:rgba(12,28,22,.68); backdrop-filter:blur(3px); }
 .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color:var(--green-2); }
 .form-error { color:#b64b35; min-height:20px; font-size:13px; }
 .submit-button { width:100%; }
+.auth-form { padding:28px; }
+.auth-fields { display:grid; gap:16px; }
+.auth-fields label { display:flex; flex-direction:column; gap:7px; font-size:13px; font-weight:700; }
+.auth-fields input { width:100%; border:1px solid var(--line); border-radius:4px; padding:12px; background:white; }
+.auth-switch { width:100%; margin-top:12px; border:0; background:none; color:var(--green); font-weight:700; }
+.demo-credentials { text-align:center; color:#7a8581; font-size:12px; margin:14px 0 0; }
 .info-dialog { padding:32px; position:relative; }
 .info-dialog .close-button { position:absolute; right:24px; top:24px; }
 .info-dialog .eyebrow { color:var(--orange); }

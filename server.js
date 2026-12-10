@@ -7,9 +7,72 @@ const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, "public");
 const DATA_DIR = path.join(__dirname, "data");
 const ITEMS_FILE = process.env.DATA_FILE || path.join(DATA_DIR, "items.json");
+const USERS_FILE = process.env.USERS_FILE || path.join(DATA_DIR, "users.json");
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(ITEMS_FILE)) fs.writeFileSync(ITEMS_FILE, "[]", "utf8");
+if (!fs.existsSync(USERS_FILE)) fs.writeFileSync(USERS_FILE, "[]", "utf8");
+
+const sessions = new Map();
+
+function readUsers() {
+  return JSON.parse(fs.readFileSync(USERS_FILE, "utf8"));
+}
+
+function writeUsers(users) {
+  const temporaryFile = `${USERS_FILE}.tmp`;
+  fs.writeFileSync(temporaryFile, JSON.stringify(users, null, 2), "utf8");
+  fs.renameSync(temporaryFile, USERS_FILE);
+}
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `scrypt:${salt}:${hash}`;
+}
+
+function verifyPassword(password, storedHash) {
+  const parts = storedHash.split(":");
+  if (parts.length !== 3 || parts[0] !== "scrypt") return false;
+  const expected = Buffer.from(parts[2], "hex");
+  const actual = crypto.scryptSync(password, parts[1], 64);
+  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+}
+
+const defaultUsers = [
+  { id: "demo-student", name: "Demo Student", email: "student@campus.edu", passwordHash: hashPassword("Student123") },
+  { id: "demo-admin", name: "Demo Admin", email: "admin@campus.edu", passwordHash: hashPassword("Admin123"), role: "admin" }
+];
+
+if (readUsers().length === 0) writeUsers(defaultUsers);
+
+function parseCookies(req) {
+  const cookies = {};
+  for (const pair of (req.headers.cookie || "").split(";")) {
+    const separator = pair.indexOf("=");
+    if (separator === -1) continue;
+    cookies[pair.slice(0, separator).trim()] = decodeURIComponent(pair.slice(separator + 1).trim());
+  }
+  return cookies;
+}
+
+function currentUser(req) {
+  const token = parseCookies(req).campus_session;
+  if (!token) return null;
+  const userId = sessions.get(token);
+  return readUsers().find(user => user.id === userId) || null;
+}
+
+function publicUser(user) {
+  return user ? { id: user.id, name: user.name, email: user.email, role: user.role || "student" } : null;
+}
+
+function setSession(res, userId) {
+  const token = crypto.randomBytes(32).toString("hex");
+  sessions.set(token, userId);
+  res.setHeader("Set-Cookie", `campus_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=86400`);
+  return token;
+}
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
@@ -96,6 +159,62 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  if (pathname === "/api/auth/me" && req.method === "GET") {
+    return send(res, 200, { user: publicUser(currentUser(req)) });
+  }
+
+  if (pathname === "/api/auth/register" && req.method === "POST") {
+    try {
+      const input = await body(req);
+      const name = safeText(input.name, 100);
+      const email = safeText(input.email, 150).toLowerCase();
+      const password = typeof input.password === "string" ? input.password : "";
+      if (!name || !email || !password) return send(res, 400, { error: "Name, email, and password are required" });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: "Enter a valid email address" });
+      if (password.length < 8) return send(res, 400, { error: "Password must be at least 8 characters" });
+      const users = readUsers();
+      if (users.some(user => user.email.toLowerCase() === email)) {
+        return send(res, 409, { error: "An account already exists with this email" });
+      }
+      const user = {
+        id: crypto.randomUUID(),
+        name,
+        email,
+        passwordHash: hashPassword(password),
+        role: "student"
+      };
+      users.push(user);
+      writeUsers(users);
+      setSession(res, user.id);
+      return send(res, 201, { user: publicUser(user) });
+    } catch (error) {
+      return send(res, 400, { error: error.message });
+    }
+  }
+
+  if (pathname === "/api/auth/login" && req.method === "POST") {
+    try {
+      const input = await body(req);
+      const email = safeText(input.email, 150).toLowerCase();
+      const password = typeof input.password === "string" ? input.password : "";
+      const user = readUsers().find(entry => entry.email.toLowerCase() === email);
+      if (!user || !verifyPassword(password, user.passwordHash)) {
+        return send(res, 401, { error: "Invalid email or password" });
+      }
+      setSession(res, user.id);
+      return send(res, 200, { user: publicUser(user) });
+    } catch (error) {
+      return send(res, 400, { error: error.message });
+    }
+  }
+
+  if (pathname === "/api/auth/logout" && req.method === "POST") {
+    const token = parseCookies(req).campus_session;
+    if (token) sessions.delete(token);
+    res.setHeader("Set-Cookie", "campus_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0");
+    return send(res, 200, { message: "Logged out" });
+  }
+
   if (pathname === "/api/items" && req.method === "GET") {
     let items = readItems();
     const type = url.searchParams.get("type");
@@ -114,6 +233,7 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/api/items" && req.method === "POST") {
     try {
+      if (!currentUser(req)) return send(res, 401, { error: "Please log in to submit a report" });
       const input = await body(req);
       const error = validateItem(input);
       if (error) return send(res, 400, { error });
@@ -182,7 +302,11 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  const filePath = pathname === "/" ? path.join(PUBLIC_DIR, "index.html") : path.resolve(PUBLIC_DIR, `.${pathname}`);
+  let filePath;
+  if (pathname === "/") filePath = path.join(PUBLIC_DIR, "index.html");
+  else if (pathname === "/styles.css") filePath = path.join(PUBLIC_DIR, "styles.css");
+  else if (pathname === "/app.js") filePath = path.join(PUBLIC_DIR, "app.js");
+  else filePath = path.resolve(PUBLIC_DIR, `.${pathname}`);
   if (filePath !== PUBLIC_DIR && !filePath.startsWith(`${PUBLIC_DIR}${path.sep}`)) {
     return send(res, 403, { error: "Forbidden" });
   }
