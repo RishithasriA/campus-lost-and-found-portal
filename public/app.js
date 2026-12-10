@@ -144,7 +144,12 @@ authForm.addEventListener("submit", async event => {
       body: JSON.stringify(data)
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Could not complete authentication");
+    if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error("Invalid email or password. Use the demo credentials or create an account.");
+      }
+      throw new Error(result.error || "Could not complete authentication");
+    }
     currentUser = result.user;
     updateAuthUI();
     authDialog.close();

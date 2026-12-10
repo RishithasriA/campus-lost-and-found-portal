@@ -27,6 +27,18 @@ test("REST API supports health, create, update, get, and delete", async () => {
     });
     assert.equal(anonymousCreate.status, 401);
 
+    const registerResponse = await fetch(`${baseUrl}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Test Student",
+        email: "test.student@campus.edu",
+        password: "Test1234"
+      })
+    });
+    assert.equal(registerResponse.status, 201);
+    assert.equal((await registerResponse.json()).user.email, "test.student@campus.edu");
+
     const loginResponse = await fetch(`${baseUrl}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
