@@ -200,8 +200,12 @@ dialog::backdrop { background:rgba(12,28,22,.68); backdrop-filter:blur(3px); }
   .toolbar select { grid-column:1/-1; }
 }
 @media (max-width: 620px) {
-  .topbar { height:auto; padding:14px 20px; }
-  .topbar nav { display:none; }
+  .topbar { height:auto; min-height:82px; padding:14px 20px; gap:12px; }
+  .topbar nav { display:flex; margin-left:auto; }
+  .topbar nav .nav-link:not(.auth-button) { display:none; }
+  .topbar .brand { font-size:15px; }
+  .topbar .brand-mark { width:34px; height:34px; flex:0 0 34px; }
+  .auth-button { padding:9px 12px; min-height:38px; white-space:nowrap; }
   .hero { min-height:430px; grid-template-columns:1fr; }
   .hero-copy { padding:48px 24px; }
   .hero-art { position:absolute; right:-230px; bottom:-80px; width:600px; height:390px; }

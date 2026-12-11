@@ -79,6 +79,13 @@ test("REST API supports health, create, update, get, and delete", async () => {
   }
 });
 
+test("mobile styles keep the authentication button visible", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "..", "public", "styles.css"), "utf8");
+  assert.match(html, /id="authButton"[^>]*>Login</);
+  assert.match(css, /\.topbar nav \{ display:flex;/);
+});
+
 test("missing items return 404", async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "lost-found-missing-"));
   process.env.DATA_FILE = path.join(tempDir, "items.json");

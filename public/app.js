@@ -218,4 +218,5 @@ function showToast(message) {
   showToast.timer = setTimeout(() => toast.classList.remove("show"), 3000);
 }
 
+loadSession();
 loadItems();
