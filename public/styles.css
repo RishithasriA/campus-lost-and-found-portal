@@ -57,6 +57,7 @@ button { cursor: pointer; }
   border: 0;
   min-height: 40px;
 }
+.register-button { color: var(--green); background: transparent; border: 1px solid var(--green); }
 .auth-button[hidden] { display: none; }
 
 .hero {
@@ -201,7 +202,7 @@ dialog::backdrop { background:rgba(12,28,22,.68); backdrop-filter:blur(3px); }
 }
 @media (max-width: 620px) {
   .topbar { height:auto; min-height:82px; padding:14px 20px; gap:12px; }
-  .topbar nav { display:flex; margin-left:auto; }
+  .topbar nav { display:flex; margin-left:auto; gap:8px; }
   .topbar nav .nav-link:not(.auth-button) { display:none; }
   .topbar .brand { font-size:15px; }
   .topbar .brand-mark { width:34px; height:34px; flex:0 0 34px; }

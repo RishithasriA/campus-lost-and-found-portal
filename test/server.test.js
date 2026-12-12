@@ -83,6 +83,7 @@ test("mobile styles keep the authentication button visible", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(__dirname, "..", "public", "styles.css"), "utf8");
   assert.match(html, /id="authButton"[^>]*>Login</);
+  assert.match(html, /id="registerButton"[^>]*>Register</);
   assert.match(css, /\.topbar nav \{ display:flex;/);
 });
 

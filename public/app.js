@@ -13,6 +13,7 @@ const authTitle = document.querySelector("#authTitle");
 const authSubmit = document.querySelector("#authSubmit");
 const authSwitch = document.querySelector("#authSwitch");
 const authButton = document.querySelector("#authButton");
+const registerButton = document.querySelector("#registerButton");
 const logoutButton = document.querySelector("#logoutButton");
 let activeFilter = "all";
 let allItems = [];
@@ -97,6 +98,7 @@ document.querySelector("#howItWorks").addEventListener("click", () => howDialog.
 document.querySelector("#closeHow").addEventListener("click", () => howDialog.close());
 document.querySelector("#closeAuth").addEventListener("click", () => authDialog.close());
 authButton.addEventListener("click", () => openAuth("login"));
+registerButton.addEventListener("click", () => openAuth("register"));
 
 document.querySelectorAll(".filter").forEach(button => {
   button.addEventListener("click", () => {
@@ -170,6 +172,7 @@ logoutButton.addEventListener("click", async () => {
 
 function updateAuthUI() {
   authButton.hidden = Boolean(currentUser);
+  registerButton.hidden = Boolean(currentUser);
   logoutButton.hidden = !currentUser;
   authButton.textContent = "Login";
   logoutButton.textContent = currentUser ? `Logout · ${currentUser.name.split(" ")[0]}` : "Logout";
